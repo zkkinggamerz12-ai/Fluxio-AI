@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RPG Roll Login</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { background: #1a1a1a; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: #252525; padding: 40px; border-radius: 15px; text-align: center; width: 300px; border: 1px solid #333; }
+        input { padding: 12px; width: 85%; border-radius: 5px; border: 1px solid #444; margin-bottom: 20px; background: #111; color: #00ff00; font-size: 20px; text-align: center; letter-spacing: 3px; }
+        button { background: #5865f2; color: white; border: none; padding: 15px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; font-size: 16px; transition: 0.2s; }
+        button:hover { background: #4752c4; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Enter Roll Number</h2>
+        <p style="color: #888; font-size: 14px;">Enter the code from your Discord DMs</p>
+        <input type="text" id="rollInput" placeholder="000000" maxlength="6">
+        <button onclick="verifyRoll()">CLAIM 50 CREDITS</button>
+    </div>
+
+<script>
+    const supabaseClient = supabase.createClient(
+        "https://upfoogkccwysokfdnfkt.supabase.co", 
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVwZm9vZ2tjY3d5c29rZmRuZmt0Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3Njc0ODc5NCwiZXhwIjoyMDkyMzI0Nzk0fQ.S4A3l4hHIOsTPdV_eJxtPjeQ9uyf5EwVMyuMy415K1s"
+    );
+
+    async function verifyRoll() {
+        const roll = document.getElementById('rollInput').value.trim();
+
+        if (!roll) return alert("Please enter your Roll Number!");
+
+        // 1. Find user by Roll Number
+        let { data, error } = await supabaseClient
+            .from('users')
+            .select('id, credits')
+            .eq('roll_number', roll)
+            .single();
+
+        if (error || !data) {
+            alert("❌ Roll Number not found!");
+            return;
+        }
+
+        // 2. Add Credits
+        const newCredits = (data.credits || 0) + 50;
+        await supabaseClient.from('users').update({ credits: newCredits }).eq('id', data.id);
+
+        alert("✅ Credits Added! Returning to Discord...");
+        
+        // 3. Jump to Discord
+        window.location.href = "discord://";
+    }
+</script>
+</body>
+</html>
